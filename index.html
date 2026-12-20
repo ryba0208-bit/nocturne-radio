@@ -1,0 +1,1137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nocturne Radio — Jazz &amp; Downtempo</title>
+<meta name="description" content="Ten live stations: five for jazz, five for downtempo — trip hop, ambient and slow-burning beats.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='42' fill='%23f0a35c'/%3E%3Ccircle cx='50' cy='50' r='14' fill='%2308070d'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg: #08070d;
+    --text: #f3eee4;
+    --muted: #a29cb0;
+    --dim: #736e82;
+    --line: rgba(255, 255, 255, 0.085);
+    --panel: rgba(255, 255, 255, 0.035);
+    --jazz: #f0a35c;
+    --jazz-soft: rgba(240, 163, 92, 0.13);
+    --jazz-glow: rgba(240, 163, 92, 0.32);
+    --down: #9895ff;
+    --down-soft: rgba(152, 149, 255, 0.13);
+    --down-glow: rgba(152, 149, 255, 0.34);
+    --red: #ff5d5d;
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, "Noto Serif", "DejaVu Serif", serif;
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Liberation Sans", sans-serif;
+    --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+    --cur: #f3eee4;
+    --cur-soft: rgba(255, 255, 255, 0.08);
+    --cur-glow: rgba(255, 255, 255, 0.2);
+  }
+
+  * { box-sizing: border-box; }
+
+  html { scrollbar-color: rgba(255, 255, 255, 0.18) transparent; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 15px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  body[data-group="jazz"] { --cur: var(--jazz); --cur-soft: var(--jazz-soft); --cur-glow: var(--jazz-glow); }
+  body[data-group="downtempo"] { --cur: var(--down); --cur-soft: var(--down-soft); --cur-glow: var(--down-glow); }
+
+  /* ambient light */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -2;
+    background:
+      radial-gradient(820px 560px at 8% -6%, rgba(240, 150, 72, 0.17), transparent 62%),
+      radial-gradient(860px 660px at 98% 108%, rgba(120, 112, 255, 0.16), transparent 62%),
+      radial-gradient(620px 480px at 66% 42%, rgba(64, 178, 166, 0.05), transparent 65%);
+    pointer-events: none;
+  }
+
+  /* film grain */
+  body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background-image: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");
+    opacity: 0.05;
+    pointer-events: none;
+  }
+
+  .app {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 0 26px;
+  }
+
+  /* ───────── top bar ───────── */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    padding: 26px 0 6px;
+  }
+
+  .brand { display: flex; align-items: center; gap: 13px; }
+
+  .brand-mark {
+    width: 42px;
+    height: 42px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    border: 1px solid var(--line);
+    background: var(--panel);
+    color: var(--text);
+    flex: none;
+  }
+
+  .brand-mark svg { display: block; }
+
+  .brand-name {
+    font-family: var(--serif);
+    font-size: 17px;
+    font-weight: 600;
+    letter-spacing: 0.3em;
+    line-height: 1.1;
+  }
+
+  .brand-sub {
+    font-family: var(--mono);
+    font-size: 9.5px;
+    letter-spacing: 0.24em;
+    color: var(--dim);
+    margin-top: 4px;
+  }
+
+  .topbar-right { display: flex; align-items: center; gap: 12px; }
+
+  .onair {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 13px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--panel);
+    font-family: var(--mono);
+    font-size: 9.5px;
+    letter-spacing: 0.22em;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  .onair .dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #56515f;
+    transition: background 0.3s;
+  }
+
+  body[data-state="playing"] .onair .dot {
+    background: var(--red);
+    animation: pulse 1.9s ease-out infinite;
+  }
+
+  body[data-state="loading"] .onair .dot { background: var(--cur); }
+
+  @keyframes pulse {
+    0% { box-shadow: 0 0 0 0 rgba(255, 93, 93, 0.55); }
+    70% { box-shadow: 0 0 0 9px rgba(255, 93, 93, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(255, 93, 93, 0); }
+  }
+
+  .clock {
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ───────── hero ───────── */
+  .hero { padding: 44px 0 46px; max-width: 700px; }
+
+  .hero h1 {
+    margin: 0 0 20px;
+    font-family: var(--serif);
+    font-weight: 500;
+    font-size: clamp(2.35rem, 5.6vw, 3.7rem);
+    line-height: 1.04;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+
+  .hero h1 em {
+    font-style: italic;
+    background: linear-gradient(94deg, var(--jazz) 4%, #ffd9a6 38%, var(--down) 92%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .hero p {
+    margin: 0;
+    max-width: 540px;
+    color: var(--muted);
+    font-size: 15px;
+    line-height: 1.65;
+  }
+
+  /* ───────── groups & cards ───────── */
+  .group { margin-bottom: 46px; }
+
+  .group-head {
+    display: flex;
+    align-items: baseline;
+    gap: 13px;
+    padding-bottom: 12px;
+    margin-bottom: 16px;
+    border-bottom: 1px solid var(--line);
+    flex-wrap: wrap;
+  }
+
+  .group-num {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    color: var(--accent);
+  }
+
+  .group-head h2 {
+    margin: 0;
+    font-family: var(--serif);
+    font-weight: 500;
+    font-size: 1.6rem;
+    letter-spacing: 0.01em;
+  }
+
+  .group-note {
+    margin-left: auto;
+    font-family: var(--mono);
+    font-size: 9.5px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--dim);
+  }
+
+  .group[data-group="jazz"] { --accent: var(--jazz); --accent-soft: var(--jazz-soft); --accent-glow: var(--jazz-glow); }
+  .group[data-group="downtempo"] { --accent: var(--down); --accent-soft: var(--down-soft); --accent-glow: var(--down-glow); }
+
+  .stations {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  @media (min-width: 800px) {
+    .stations { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+
+  @media (min-width: 1020px) {
+    .stations { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+    .station { padding: 15px 14px 14px; min-height: 200px; }
+    .st-name { font-size: 1.14rem; }
+    .st-tag { font-size: 9.5px; letter-spacing: 0.13em; }
+    .st-desc { font-size: 12.5px; }
+  }
+
+  .station {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    min-height: 182px;
+    padding: 17px 17px 15px;
+    text-align: left;
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+    appearance: none;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0.018));
+    transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+  }
+
+  .station:hover {
+    transform: translateY(-3px);
+    border-color: color-mix(in srgb, var(--accent) 42%, transparent);
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.075), rgba(255, 255, 255, 0.022));
+  }
+
+  .station:active { transform: translateY(-1px); }
+
+  .station:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  .station.active {
+    border-color: var(--accent);
+    background: linear-gradient(180deg, var(--accent-soft), rgba(255, 255, 255, 0.02));
+    box-shadow: 0 0 0 1px var(--accent), 0 22px 44px -22px var(--accent-glow);
+  }
+
+  .st-top { display: flex; align-items: center; justify-content: space-between; height: 14px; }
+
+  .st-num {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    letter-spacing: 0.2em;
+    color: var(--dim);
+  }
+
+  .station.active .st-num { color: var(--accent); }
+
+  .mini-eq { color: var(--accent); opacity: 0; transition: opacity 0.3s; }
+  body[data-state="playing"] .station.active .mini-eq { opacity: 1; }
+
+  .st-name {
+    font-family: var(--serif);
+    font-size: 1.3rem;
+    font-weight: 500;
+    line-height: 1.15;
+    letter-spacing: 0.005em;
+    text-wrap: balance;
+  }
+
+  .st-tag {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.17em;
+    text-transform: uppercase;
+    color: var(--accent);
+    line-height: 1.4;
+  }
+
+  .st-desc {
+    margin: 0;
+    flex: 1;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--muted);
+  }
+
+  .st-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-family: var(--mono);
+    font-size: 9.5px;
+    letter-spacing: 0.08em;
+    color: var(--dim);
+  }
+
+  .st-org {
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .st-meta .chip { flex: none; }
+
+  .chip {
+    padding: 2px 8px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+
+  .station.active .chip { border-color: color-mix(in srgb, var(--accent) 50%, transparent); color: var(--accent); }
+
+  /* ───────── equalizer bars ───────── */
+  .eq { display: inline-flex; align-items: flex-end; gap: 2.5px; height: 16px; }
+  .eq i {
+    display: block;
+    width: 3px;
+    height: 16px;
+    border-radius: 2px;
+    background: currentColor;
+    transform-origin: 50% 100%;
+    transform: scaleY(0.22);
+  }
+  .eq i:nth-child(1) { --d: 0.72s; --dl: -0.18s; }
+  .eq i:nth-child(2) { --d: 0.9s;  --dl: -0.52s; }
+  .eq i:nth-child(3) { --d: 0.62s; --dl: -0.32s; }
+  .eq i:nth-child(4) { --d: 0.84s; --dl: -0.08s; }
+
+  .eq.mini-eq { height: 12px; gap: 2px; }
+  .eq.mini-eq i { width: 2.5px; height: 12px; }
+
+  body[data-state="playing"] .eq i { animation: bounce var(--d) ease-in-out var(--dl) infinite; }
+
+  @keyframes bounce {
+    0%, 100% { transform: scaleY(0.22); }
+    50% { transform: scaleY(1); }
+  }
+
+  /* ───────── footer ───────── */
+  .foot {
+    max-width: 760px;
+    margin: 0;
+    padding: 2px 0 140px;
+    font-size: 11.5px;
+    line-height: 1.75;
+    color: var(--dim);
+  }
+  .foot kbd {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--muted);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 1px 5px;
+    background: var(--panel);
+  }
+
+  /* ───────── player bar ───────── */
+  .player {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 50;
+    background: rgba(9, 8, 14, 0.86);
+    -webkit-backdrop-filter: blur(20px) saturate(140%);
+    backdrop-filter: blur(20px) saturate(140%);
+    border-top: 1px solid var(--line);
+  }
+
+  .player-inner {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 13px 26px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .np { display: flex; align-items: center; gap: 13px; flex: 1 1 240px; min-width: 0; }
+
+  .np-eq { color: var(--cur); flex: none; opacity: 0.95; }
+
+  .np-text { min-width: 0; flex: 1; }
+
+  .np-top { display: flex; align-items: center; gap: 9px; min-width: 0; }
+
+  .np-station {
+    font-family: var(--serif);
+    font-size: 15.5px;
+    font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .np-badge {
+    flex: none;
+    font-family: var(--mono);
+    font-size: 8.5px;
+    letter-spacing: 0.16em;
+    padding: 2.5px 7px;
+    border-radius: 999px;
+    border: 1px solid color-mix(in srgb, var(--cur) 45%, transparent);
+    color: var(--cur);
+    background: var(--cur-soft);
+    white-space: nowrap;
+  }
+
+  .np-badge:empty { display: none; }
+
+  .np-track {
+    margin-top: 2px;
+    font-size: 12px;
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .np-track.err { color: #ff9a9a; }
+
+  .controls { display: flex; align-items: center; gap: 7px; flex: none; }
+
+  .ctl {
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--text);
+    cursor: pointer;
+    transition: background 0.2s, transform 0.12s, color 0.2s, border-color 0.2s;
+  }
+
+  .ctl svg { display: block; }
+
+  .ctl:hover { background: rgba(255, 255, 255, 0.08); }
+  .ctl:active { transform: scale(0.93); }
+  .ctl:focus-visible { outline: 2px solid var(--cur); outline-offset: 2px; }
+
+  .ctl.play {
+    width: 50px;
+    height: 50px;
+    margin: 0 3px;
+    background: var(--cur);
+    color: #0b0a0f;
+    box-shadow: 0 10px 26px -10px var(--cur-glow);
+  }
+
+  .ctl.play:hover { background: #fff; color: #0b0a0f; }
+
+  .ctl .i-pause, .ctl .i-load { display: none; }
+
+  body[data-state="playing"] .ctl.play .i-play { display: none; }
+  body[data-state="playing"] .ctl.play .i-pause { display: block; }
+  body[data-state="loading"] .ctl.play .i-play,
+  body[data-state="loading"] .ctl.play .i-pause { display: none; }
+  body[data-state="loading"] .ctl.play .i-load { display: block; }
+
+  .spinner {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    border: 2.2px solid rgba(11, 10, 15, 0.25);
+    border-top-color: #0b0a0f;
+    animation: spin 0.8s linear infinite;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .vol { display: flex; align-items: center; gap: 7px; flex: 0 1 150px; min-width: 118px; }
+
+  .ctl.small { width: 34px; height: 34px; }
+
+  .vol .i-muted { display: none; }
+  .vol.muted .i-vol { display: none; }
+  .vol.muted .i-muted { display: block; }
+
+  input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    min-width: 60px;
+    height: 20px;
+    background: transparent;
+    cursor: pointer;
+    margin: 0;
+  }
+
+  input[type="range"]::-webkit-slider-runnable-track {
+    height: 3px;
+    border-radius: 2px;
+    background: linear-gradient(to right, var(--cur) var(--p, 80%), rgba(255, 255, 255, 0.16) var(--p, 80%));
+  }
+
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 12px;
+    height: 12px;
+    margin-top: -4.5px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 1px 5px rgba(0, 0, 0, 0.5);
+  }
+
+  input[type="range"]::-moz-range-track {
+    height: 3px;
+    border-radius: 2px;
+    background: rgba(255, 255, 255, 0.16);
+  }
+
+  input[type="range"]::-moz-range-progress {
+    height: 3px;
+    border-radius: 2px;
+    background: var(--cur);
+  }
+
+  input[type="range"]::-moz-range-thumb {
+    width: 12px;
+    height: 12px;
+    border: none;
+    border-radius: 50%;
+    background: #fff;
+  }
+
+  input[type="range"]:focus-visible { outline: 2px solid var(--cur); outline-offset: 3px; border-radius: 4px; }
+
+  .vol.muted input[type="range"] { opacity: 0.45; }
+
+  /* ───────── responsive ───────── */
+  @media (max-width: 720px) {
+    .app { padding: 0 18px; }
+    .hero { padding: 30px 0 34px; }
+    .player-inner { padding: 11px 16px; gap: 10px; row-gap: 8px; }
+    .np { flex: 1 1 100%; order: 1; }
+    .controls { order: 2; margin-right: auto; }
+    .vol { order: 3; flex: 1 1 110px; max-width: 170px; }
+    .group-note { display: none; }
+    .foot { padding-bottom: 170px; }
+  }
+
+  @media (max-width: 420px) {
+    .stations { grid-template-columns: 1fr; }
+    .clock { display: none; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }
+  }
+</style>
+</head>
+<body data-state="idle">
+
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+          <circle cx="16" cy="16" r="2.4" fill="#f0a35c" stroke="none"/>
+          <path d="M10.9 10.9a7.2 7.2 0 0 0 0 10.2M21.1 10.9a7.2 7.2 0 0 1 0 10.2"/>
+          <path d="M6.9 6.9a12.9 12.9 0 0 0 0 18.2M25.1 6.9a12.9 12.9 0 0 1 0 18.2" opacity="0.55"/>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-name">NOCTURNE</div>
+        <div class="brand-sub">JAZZ &amp; DOWNTEMPO RADIO</div>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <div class="onair"><span class="dot"></span><span id="onairLabel">STANDBY</span></div>
+      <div class="clock" id="clock">--:--:--</div>
+    </div>
+  </header>
+
+  <section class="hero">
+    <h1>Ten stations.<br><em>One long night.</em></h1>
+    <p>Five rooms of jazz and five lanes of downtempo — hand-picked public streams from San Francisco, Paris and Zurich. No account, no algorithm. Just air.</p>
+  </section>
+
+  <main>
+    <section class="group" data-group="jazz" aria-labelledby="h-jazz">
+      <div class="group-head">
+        <span class="group-num">01</span>
+        <h2 id="h-jazz">Jazz</h2>
+        <span class="group-note">swing · bebop · avant-garde</span>
+      </div>
+      <div class="stations" id="grid-jazz"></div>
+    </section>
+
+    <section class="group" data-group="downtempo" aria-labelledby="h-downtempo">
+      <div class="group-head">
+        <span class="group-num">02</span>
+        <h2 id="h-downtempo">Downtempo</h2>
+        <span class="group-note">trip hop · ambient · slow beats</span>
+      </div>
+      <div class="stations" id="grid-downtempo"></div>
+    </section>
+  </main>
+
+  <p class="foot">
+    <kbd>Space</kbd> play / pause &nbsp;·&nbsp; <kbd>←</kbd> <kbd>→</kbd> change station &nbsp;·&nbsp; <kbd>M</kbd> mute<br>
+    Streams belong to their broadcasters: SomaFM, FIP (Radio France), TSF Jazz, Radio Swiss Jazz, Radio Paradise.
+  </p>
+</div>
+
+<div class="player" role="region" aria-label="Radio player">
+  <div class="player-inner">
+    <div class="np">
+      <span class="eq np-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+      <div class="np-text">
+        <div class="np-top">
+          <span class="np-station" id="npStation">Nothing tuned in</span>
+          <span class="np-badge" id="npBadge"></span>
+        </div>
+        <div class="np-track" id="npTrack">Pick a station to start listening</div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <button class="ctl" id="prevBtn" type="button" aria-label="Previous station">
+        <svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor" aria-hidden="true"><path d="M6.5 5.5h2.2v13H6.5zM19 5.7v12.6L9.4 12z"/></svg>
+      </button>
+      <button class="ctl play" id="playBtn" type="button" aria-label="Play">
+        <svg class="i-play" viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M8.2 5.2v13.6L19.4 12z"/></svg>
+        <svg class="i-pause" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M7 5h3.7v14H7zM13.3 5H17v14h-3.7z"/></svg>
+        <span class="i-load spinner" aria-hidden="true"></span>
+      </button>
+      <button class="ctl" id="nextBtn" type="button" aria-label="Next station">
+        <svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor" aria-hidden="true"><path d="M15.3 5.5h2.2v13h-2.2zM5 5.7v12.6L14.6 12z"/></svg>
+      </button>
+    </div>
+
+    <div class="vol" id="volWrap">
+      <button class="ctl small" id="muteBtn" type="button" aria-label="Mute">
+        <svg class="i-vol" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 9.5v5h3.2l4.3 3.5V6L7.2 9.5z" fill="currentColor" stroke="none"/>
+          <path d="M15.2 9.2a4 4 0 0 1 0 5.6M17.9 6.8a7.4 7.4 0 0 1 0 10.4"/>
+        </svg>
+        <svg class="i-muted" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 9.5v5h3.2l4.3 3.5V6L7.2 9.5z" fill="currentColor" stroke="none"/>
+          <path d="M15.5 9.5l5 5M20.5 9.5l-5 5"/>
+        </svg>
+      </button>
+      <input type="range" id="vol" min="0" max="100" step="1" value="80" aria-label="Volume" style="--p: 80%">
+    </div>
+  </div>
+</div>
+
+<audio id="audio" preload="none"></audio>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ───────── station catalogue (all streams verified live) ───────── */
+  var STATIONS = [
+    /* ── Jazz ── */
+    {
+      group: 'jazz', name: 'Sonic Universe', tag: 'Nu jazz & avant-garde',
+      desc: 'Contemporary jazz that pushes past tradition — experimental takes on the form.',
+      org: 'SomaFM · SF', fmt: '128k MP3',
+      url: 'https://ice1.somafm.com/sonicuniverse-128-mp3',
+      somafm: 'sonicuniverse', live: 'Broadcasting live from San Francisco'
+    },
+    {
+      group: 'jazz', name: 'Secret Agent', tag: 'Spy jazz & cinematic lounge',
+      desc: 'The soundtrack for a stylish, mysterious, slightly dangerous life.',
+      org: 'SomaFM · SF', fmt: '128k MP3',
+      url: 'https://ice1.somafm.com/secretagent-128-mp3',
+      somafm: 'secretagent', live: 'Broadcasting live from San Francisco'
+    },
+    {
+      group: 'jazz', name: 'FIP Jazz', tag: 'Parisian jazz, curated',
+      desc: 'The jazz wing of France’s FIP — eclectic, ad-free and endlessly well chosen.',
+      org: 'FIP · Radio France', fmt: '128k MP3',
+      url: 'https://icecast.radiofrance.fr/fipjazz-midfi.mp3',
+      live: 'Broadcasting live from Paris'
+    },
+    {
+      group: 'jazz', name: 'TSF Jazz', tag: 'The Paris jazz institution',
+      desc: 'Straight-ahead, vocal and contemporary jazz from the French capital.',
+      org: 'TSF Jazz · Paris', fmt: '128k MP3',
+      url: 'https://tsfjazz.ice.infomaniak.ch/tsfjazz-high.mp3',
+      live: 'Broadcasting live from Paris'
+    },
+    {
+      group: 'jazz', name: 'Radio Swiss Jazz', tag: 'Standards, swing & smooth',
+      desc: 'Classic jazz, bossa nova and swing — relaxed, polished, always on time.',
+      org: 'SRG SSR · CH', fmt: '128k MP3',
+      url: 'https://stream.srg-ssr.ch/m/rsj/mp3_128',
+      live: 'Broadcasting live from Switzerland'
+    },
+    /* ── Downtempo ── */
+    {
+      group: 'downtempo', name: 'The Trip', tag: 'Trip hop & cinematic beats',
+      desc: 'Downtempo, trip hop and slow-motion soundtracks with a dark edge.',
+      org: 'SomaFM · SF', fmt: '128k MP3',
+      url: 'https://ice1.somafm.com/thetrip-128-mp3',
+      somafm: 'thetrip', live: 'Broadcasting live from San Francisco'
+    },
+    {
+      group: 'downtempo', name: 'Groove Salad', tag: 'Ambient downtempo & chilled grooves',
+      desc: 'A nicely chilled plate of ambient beats and grooves — the original late-night staple.',
+      org: 'SomaFM · SF', fmt: '128k MP3',
+      url: 'https://ice1.somafm.com/groovesalad-128-mp3',
+      somafm: 'groovesalad', live: 'Broadcasting live from San Francisco'
+    },
+    {
+      group: 'downtempo', name: 'Drone Zone', tag: 'Deep atmospheric ambient',
+      desc: 'Atmospheric ambient space music — serve best chilled, safe with most medications.',
+      org: 'SomaFM · SF', fmt: '128k MP3',
+      url: 'https://ice1.somafm.com/dronezone-128-mp3',
+      somafm: 'dronezone', live: 'Broadcasting live from San Francisco'
+    },
+    {
+      group: 'downtempo', name: 'Fluid', tag: 'Instrumental hip-hop & future soul',
+      desc: 'Drown in the sound of instrumental hip-hop, liquid trap and slow-burning soul.',
+      org: 'SomaFM · SF', fmt: '128k MP3',
+      url: 'https://ice1.somafm.com/fluid-128-mp3',
+      somafm: 'fluid', live: 'Broadcasting live from San Francisco'
+    },
+    {
+      group: 'downtempo', name: 'Radio Paradise Mellow Mix', tag: 'Mellow, eclectic, hand-mixed',
+      desc: 'A curated, DJ-mixed stream of mellow rock, ambient and electronic — no ads, ever.',
+      org: 'Radio Paradise · US', fmt: '192k MP3',
+      url: 'https://stream.radioparadise.com/mellow-192',
+      live: 'Broadcasting live from California'
+    }
+  ];
+
+  var STORAGE_KEY = 'nocturne.radio.v1';
+
+  /* ───────── element handles ───────── */
+  var audio = document.getElementById('audio');
+  var playBtn = document.getElementById('playBtn');
+  var prevBtn = document.getElementById('prevBtn');
+  var nextBtn = document.getElementById('nextBtn');
+  var muteBtn = document.getElementById('muteBtn');
+  var volEl = document.getElementById('vol');
+  var volWrap = document.getElementById('volWrap');
+  var npStation = document.getElementById('npStation');
+  var npBadge = document.getElementById('npBadge');
+  var npTrack = document.getElementById('npTrack');
+  var onairLabel = document.getElementById('onairLabel');
+  var clockEl = document.getElementById('clock');
+  var grids = {
+    jazz: document.getElementById('grid-jazz'),
+    downtempo: document.getElementById('grid-downtempo')
+  };
+
+  var cards = [];
+  var cur = -1;          // current station index
+  var trackToken = 0;    // guards against stale async track fetches
+  var switching = false; // true while swapping audio.src
+
+  /* ───────── build the station cards ───────── */
+  var counts = { jazz: 0, downtempo: 0 };
+
+  STATIONS.forEach(function (st, i) {
+    counts[st.group] += 1;
+
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'station';
+    b.dataset.index = String(i);
+    b.dataset.group = st.group;
+    b.setAttribute('aria-pressed', 'false');
+    b.innerHTML =
+      '<div class="st-top">' +
+        '<span class="st-num">' + String(counts[st.group]).padStart(2, '0') + '</span>' +
+        '<span class="eq mini-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>' +
+      '</div>' +
+      '<div class="st-name"></div>' +
+      '<div class="st-tag"></div>' +
+      '<p class="st-desc"></p>' +
+      '<div class="st-meta"><span class="st-org"></span><span class="chip"></span></div>';
+    b.querySelector('.st-name').textContent = st.name;
+    b.querySelector('.st-tag').textContent = st.tag;
+    b.querySelector('.st-desc').textContent = st.desc;
+    b.querySelector('.st-org').textContent = st.org;
+    b.querySelector('.chip').textContent = st.fmt;
+    b.addEventListener('click', function () { onCardClick(i); });
+
+    grids[st.group].appendChild(b);
+    cards.push(b);
+  });
+
+  /* ───────── state + storage ───────── */
+  function setState(s) {
+    document.body.dataset.state = s;
+    onairLabel.textContent =
+      s === 'playing' ? 'ON AIR' :
+      s === 'loading' ? 'TUNING IN' :
+      s === 'error' ? 'OFF AIR' : 'STANDBY';
+    playBtn.setAttribute('aria-label', (s === 'playing' || s === 'loading') ? 'Pause' : 'Play');
+    updateMediaPlayback(s === 'playing' ? 'playing' : s === 'paused' ? 'paused' : 'none');
+  }
+
+  function updateTitle(prefix) {
+    var st = STATIONS[cur];
+    document.title = (prefix ? prefix + ' ' : '') + (st ? st.name + ' — Nocturne Radio' : 'Nocturne Radio — Jazz & Downtempo');
+  }
+
+  function save() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        index: cur,
+        vol: Math.round(audio.volume * 100),
+        muted: audio.muted
+      }));
+    } catch (e) { /* private mode — ignore */ }
+  }
+
+  function load() {
+    try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null'); }
+    catch (e) { return null; }
+  }
+
+  /* ───────── tune / playback ───────── */
+  function onCardClick(i) {
+    if (i === cur) {
+      togglePlay();
+    } else {
+      tune(i, true);
+    }
+  }
+
+  function tune(i, autoplay) {
+    var st = STATIONS[i];
+    if (!st) return;
+    cur = i;
+
+    cards.forEach(function (c, j) {
+      c.classList.toggle('active', j === i);
+      c.setAttribute('aria-pressed', j === i ? 'true' : 'false');
+    });
+
+    document.body.dataset.group = st.group;
+    npStation.textContent = st.name;
+    npBadge.textContent = st.fmt;
+    npTrack.classList.remove('err');
+    save();
+    updateTitle();
+
+    if (autoplay) {
+      playStream();
+    } else {
+      setState('paused');
+      refreshTrack();
+    }
+  }
+
+  function playStream() {
+    var st = STATIONS[cur];
+    if (!st) { tune(0, true); return; }
+
+    switching = true;
+    audio.src = st.url;
+    try { audio.load(); } catch (e) { /* noop */ }
+    switching = false;
+
+    setState('loading');
+    npTrack.classList.remove('err');
+    npTrack.textContent = 'Tuning in…';
+    refreshTrack();
+
+    var p = audio.play();
+    if (p && typeof p.catch === 'function') {
+      p.catch(function (err) {
+        if (err && err.name === 'NotAllowedError') {
+          setState('paused');
+          npTrack.textContent = STATIONS[cur].live;
+        } else {
+          onStreamError();
+        }
+      });
+    }
+  }
+
+  function togglePlay() {
+    if (cur < 0) { tune(0, true); return; }
+    var s = document.body.dataset.state;
+    if (s === 'playing' || s === 'loading') {
+      audio.pause();
+      setState('paused');
+    } else {
+      playStream();
+    }
+  }
+
+  function step(d) {
+    var n = STATIONS.length;
+    var i = cur < 0 ? 0 : (cur + d + n) % n;
+    tune(i, true);
+  }
+
+  function onStreamError() {
+    if (cur < 0) return;
+    setState('error');
+    npTrack.classList.add('err');
+    npTrack.textContent = 'Stream unreachable — press play to try again';
+  }
+
+  audio.addEventListener('playing', function () {
+    setState('playing');
+    updateTitle('▶');
+    npTrack.classList.remove('err');
+    refreshTrack();
+    save();
+  });
+
+  audio.addEventListener('pause', function () {
+    if (switching) return;
+    if (document.body.dataset.state === 'playing' || document.body.dataset.state === 'loading') {
+      setState('paused');
+      updateTitle();
+    }
+  });
+
+  audio.addEventListener('waiting', function () {
+    if (cur >= 0 && document.body.dataset.state !== 'paused') setState('loading');
+  });
+
+  audio.addEventListener('error', function () {
+    if (switching) return;
+    onStreamError();
+  });
+
+  /* ───────── now playing / track metadata (SomaFM public API) ───────── */
+  function setTrack(text) {
+    npTrack.textContent = text;
+    updateMediaSession(text);
+  }
+
+  function refreshTrack() {
+    var st = STATIONS[cur];
+    if (!st) return;
+    var token = ++trackToken;
+
+    if (!st.somafm) { setTrack(st.live); return; }
+
+    fetch('https://somafm.com/songs/' + st.somafm + '.json', { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error('status ' + r.status); return r.json(); })
+      .then(function (data) {
+        if (token !== trackToken) return;
+        var song = data && data.songs && data.songs[0];
+        if (song && song.title) {
+          setTrack(song.artist ? song.artist + ' — ' + song.title : song.title);
+        } else {
+          setTrack(st.live);
+        }
+      })
+      .catch(function () {
+        if (token !== trackToken) return;
+        setTrack(st.live);
+      });
+  }
+
+  setInterval(function () {
+    if (cur >= 0 && document.body.dataset.state === 'playing') refreshTrack();
+  }, 20000);
+
+  /* ───────── media session (OS media keys / lock screen) ───────── */
+  function updateMediaPlayback(state) {
+    if ('mediaSession' in navigator) {
+      try { navigator.mediaSession.playbackState = state; } catch (e) { /* noop */ }
+    }
+  }
+
+  function updateMediaSession(trackText) {
+    if (!('mediaSession' in navigator) || !window.MediaMetadata) return;
+    var st = STATIONS[cur];
+    if (!st) return;
+    try {
+      navigator.mediaSession.metadata = new MediaMetadata({
+        title: trackText || st.live,
+        artist: st.name,
+        album: 'Nocturne Radio'
+      });
+    } catch (e) { /* noop */ }
+  }
+
+  if ('mediaSession' in navigator) {
+    try {
+      navigator.mediaSession.setActionHandler('play', function () { playStream(); });
+      navigator.mediaSession.setActionHandler('pause', function () { audio.pause(); setState('paused'); });
+      navigator.mediaSession.setActionHandler('previoustrack', function () { step(-1); });
+      navigator.mediaSession.setActionHandler('nexttrack', function () { step(1); });
+      navigator.mediaSession.setActionHandler('stop', function () { audio.pause(); setState('paused'); });
+    } catch (e) { /* unsupported actions — ignore */ }
+  }
+
+  /* ───────── volume ───────── */
+  function paintVolume() {
+    var v = Math.round(audio.volume * 100);
+    volEl.value = String(v);
+    volEl.style.setProperty('--p', v + '%');
+    var muted = audio.muted || audio.volume === 0;
+    volWrap.classList.toggle('muted', muted);
+    muteBtn.setAttribute('aria-label', muted ? 'Unmute' : 'Mute');
+  }
+
+  volEl.addEventListener('input', function () {
+    audio.muted = false;
+    audio.volume = Number(volEl.value) / 100;
+    paintVolume();
+    save();
+  });
+
+  muteBtn.addEventListener('click', function () {
+    audio.muted = !audio.muted;
+    paintVolume();
+    save();
+  });
+
+  /* ───────── buttons & keys ───────── */
+  playBtn.addEventListener('click', togglePlay);
+  prevBtn.addEventListener('click', function () { step(-1); });
+  nextBtn.addEventListener('click', function () { step(1); });
+
+  document.addEventListener('keydown', function (e) {
+    var t = e.target;
+    var tag = t && t.tagName ? t.tagName : '';
+    var typing = tag === 'INPUT' || tag === 'TEXTAREA' || (t && t.isContentEditable);
+
+    if (e.code === 'Space') {
+      if (typing || tag === 'BUTTON') return; // let buttons handle their own space
+      e.preventDefault();
+      togglePlay();
+    } else if (e.key === 'm' || e.key === 'M') {
+      if (typing) return;
+      audio.muted = !audio.muted;
+      paintVolume();
+      save();
+    } else if (e.key === 'ArrowRight') {
+      if (typing) return;
+      e.preventDefault();
+      step(1);
+    } else if (e.key === 'ArrowLeft') {
+      if (typing) return;
+      e.preventDefault();
+      step(-1);
+    }
+  });
+
+  /* ───────── clock ───────── */
+  function tickClock() {
+    var d = new Date();
+    clockEl.textContent = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
+  }
+  tickClock();
+  setInterval(tickClock, 1000);
+
+  /* ───────── restore last session ───────── */
+  (function init() {
+    var saved = load();
+    var vol = saved && typeof saved.vol === 'number' ? Math.max(0, Math.min(100, saved.vol)) : 80;
+    audio.volume = vol / 100;
+    audio.muted = !!(saved && saved.muted);
+    paintVolume();
+
+    if (saved && typeof saved.index === 'number' && STATIONS[saved.index]) {
+      tune(saved.index, false);
+      npTrack.textContent = STATIONS[saved.index].live;
+    } else {
+      setState('idle');
+    }
+  })();
+
+  /* expose a tiny handle for debugging / automation */
+  window.__nocturne = {
+    stations: STATIONS,
+    tune: tune,
+    play: playStream,
+    pause: function () { audio.pause(); setState('paused'); },
+    toggle: togglePlay,
+    step: step,
+    get current() { return cur; },
+    get state() { return document.body.dataset.state; }
+  };
+})();
+</script>
+</body>
+</html>
